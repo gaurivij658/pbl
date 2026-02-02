@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Blood Donation System - Phase 1</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      text-align: center;
+    }
+    h1 {
+      background: #b30000;
+      color: white;
+      padding: 15px;
+    }
+    form {
+      background: white;
+      width: 300px;
+      margin: 30px auto;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.2);
+    }
+    input, select, button {
+      width: 90%;
+      padding: 8px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      background: #b30000;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #800000;
+    }
+    .msg {
+      color: green;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+    table {
+      margin: 20px auto;
+      border-collapse: collapse;
+      width: 80%;
+      background: white;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+    }
+    th {
+      background: #b30000;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🩸 Blood Donation System</h1>
+
+  <form id="donorForm">
+    <input type="text" id="name" placeholder="Full Name" required><br>
+    <input type="email" id="email" placeholder="Email" required><br>
+    <input type="text" id="phone" placeholder="Phone Number" required><br>
+    <select id="blood_group" required>
+      <option value="">Select Blood Group</option>
+      <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+      <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+    </select><br>
+    <input type="text" id="location" placeholder="City / Location" required><br>
+    <button type="submit">Register</button>
+  </form>
+
+  <div class="msg" id="message"></div>
+
+  <table id="donorTable" style="display:none;">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Blood Group</th>
+        <th>Location</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+<script>
+  const form = document.getElementById('donorForm');
+  const msg = document.getElementById('message');
+  const table = document.getElementById('donorTable');
+  const tbody = table.querySelector('tbody');
+
+  // Load saved donors on page load
+  window.onload = () => {
+    const donors = JSON.parse(localStorage.getItem('donors')) || [];
+    if (donors.length > 0) {
+      table.style.display = 'table';
+      donors.forEach(addDonorToTable);
+    }
+  };
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const donor = {
+      name: document.getElementById('name').value,
+      email: document.getElementById('email').value,
+      phone: document.getElementById('phone').value,
+      blood_group: document.getElementById('blood_group').value,
+      location: document.getElementById('location').value
+    };
+
+    // Save to localStorage
+    const donors = JSON.parse(localStorage.getItem('donors')) || [];
+    donors.push(donor);
+    localStorage.setItem('donors', JSON.stringify(donors));
+
+    // Add to table
+    addDonorToTable(donor);
+    table.style.display = 'table';
+    msg.textContent = '✅ Donor Registered Successfully!';
+
+    form.reset();
+  });
+
+  function addDonorToTable(donor) {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${donor.name}</td>
+      <td>${donor.email}</td>
+      <td>${donor.phone}</td>
+      <td>${donor.blood_group}</td>
+      <td>${donor.location}</td>
+    `;
+    tbody.appendChild(row);
+  }
+</script>
+
+</body>
+</html>

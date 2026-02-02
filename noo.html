@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Blood Donation System - Phase 1 & 2</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      text-align: center;
+    }
+    h1 {
+      background: #b30000;
+      color: white;
+      padding: 15px;
+    }
+    form {
+      background: white;
+      width: 300px;
+      margin: 20px auto;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.2);
+    }
+    input, select, button {
+      width: 90%;
+      padding: 8px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      background: #b30000;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #800000;
+    }
+    .msg {
+      color: green;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+    .search-box {
+      margin: 20px auto;
+      width: 320px;
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.2);
+    }
+    table {
+      margin: 20px auto;
+      border-collapse: collapse;
+      width: 90%;
+      background: white;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: center;
+    }
+    th {
+      background: #b30000;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🩸 Blood Donation & Emergency Help System</h1>
+
+  <!-- Donor Registration Form -->
+  <form id="donorForm">
+    <h2>Register as Donor</h2>
+    <input type="text" id="name" placeholder="Full Name" required><br>
+    <input type="email" id="email" placeholder="Email" required><br>
+    <input type="text" id="phone" placeholder="Phone Number" required><br>
+    <select id="blood_group" required>
+      <option value="">Select Blood Group</option>
+      <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+      <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+    </select><br>
+    <input type="text" id="location" placeholder="City / Location" required><br>
+    <button type="submit">Register</button>
+  </form>
+
+  <div class="msg" id="message"></div>
+
+  <!-- Search Donor Section -->
+  <div class="search-box">
+    <h2>Search Donors by Blood Group</h2>
+    <select id="searchBlood">
+      <option value="">Select Blood Group</option>
+      <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+      <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+    </select><br>
+    <button id="searchBtn">Search</button>
+  </div>
+
+  <!-- Donor Table -->
+  <table id="donorTable" style="display:none;">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Blood Group</th>
+        <th>Location</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+<script>
+  const form = document.getElementById('donorForm');
+  const msg = document.getElementById('message');
+  const table = document.getElementById('donorTable');
+  const tbody = table.querySelector('tbody');
+  const searchBtn = document.getElementById('searchBtn');
+  const searchBlood = document.getElementById('searchBlood');
+
+  // Load donors from localStorage on page load
+  window.onload = () => {
+    const donors = JSON.parse(localStorage.getItem('donors')) || [];
+    if (donors.length > 0) {
+      table.style.display = 'table';
+      tbody.innerHTML = "";
+      donors.forEach(addDonorToTable);
+    }
+  };
+
+  // Register Donor
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const donor = {
+      name: document.getElementById('name').value,
+      email: document.getElementById('email').value,
+      phone: document.getElementById('phone').value,
+      blood_group: document.getElementById('blood_group').value,
+      location: document.getElementById('location').value
+    };
+
+    const donors = JSON.parse(localStorage.getItem('donors')) || [];
+    donors.push(donor);
+    localStorage.setItem('donors', JSON.stringify(donors));
+
+    addDonorToTable(donor);
+    table.style.display = 'table';
+    msg.textContent = "✅ Donor Registered Successfully!";
+    form.reset();
+  });
+
+  // Add donor to the table
+  function addDonorToTable(donor) {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${donor.name}</td>
+      <td>${donor.email}</td>
+      <td>${donor.phone}</td>
+      <td>${donor.blood_group}</td>
+      <td>${donor.location}</td>
+    `;
+    tbody.appendChild(row);
+  }
+
+  // Search Donor by Blood Group
+  searchBtn.addEventListener('click', function() {
+    const group = searchBlood.value;
+    const donors = JSON.parse(localStorage.getItem('donors')) || [];
+    tbody.innerHTML = "";
+
+    const filtered = group ? donors.filter(d => d.blood_group === group) : donors;
+
+    if (filtered.length > 0) {
+      table.style.display = 'table';
+      filtered.forEach(addDonorToTable);
+    } else {
+      table.style.display = 'none';
+      msg.textContent = "❌ No donors found for selected blood group.";
+    }
+  });
+</script>
+
+</body>
+</html>
